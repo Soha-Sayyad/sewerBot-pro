@@ -1,0 +1,746 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e14;--bg2:#111720;--bg3:#1a2232;--bg4:#1f2d42;
+  --accent:#F97316;--accent2:#fb923c;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--yellow:#eab308;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --border:#1e3a5f;--border2:#2d4a6a;
+  --mono:'Share Tech Mono',monospace;--sans:'Rajdhani',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:600px;overflow-x:hidden}
+.screen{display:none;animation:fadeIn .3s ease}
+.screen.active{display:flex;flex-direction:column;min-height:590px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOPBAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:700;font-size:17px;letter-spacing:1px}
+.logo-icon{width:28px;height:28px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:16px;height:16px;fill:white}
+.logo span{color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--text2);font-family:var(--mono)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.nav-pills{display:flex;gap:4px}
+.nav-pill{background:transparent;border:1px solid var(--border);color:var(--text2);padding:4px 12px;border-radius:4px;font-family:var(--sans);font-size:12px;cursor:pointer;transition:all .2s}
+.nav-pill.active,.nav-pill:hover{background:var(--bg3);border-color:var(--accent);color:var(--accent)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.card-sm{padding:12px}
+
+/* BUTTONS */
+.btn{font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:.5px;border:none;border-radius:6px;padding:10px 20px;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:white}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-green{background:#166534;color:#86efac;border:1px solid #16a34a}
+.btn-green:hover{background:#15803d}
+.btn-red{background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626}
+.btn-red:hover{background:#991b1b}
+.btn-blue{background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6}
+.btn-blue:hover{background:#1d4ed8}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-lg{padding:13px 28px;font-size:16px}
+
+/* BADGE */
+.badge{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:4px;letter-spacing:.5px}
+.badge-green{background:#14532d;color:#86efac}
+.badge-red{background:#7f1d1d;color:#fca5a5}
+.badge-orange{background:#431407;color:#fb923c}
+.badge-blue{background:#1e3a8a;color:#93c5fd}
+.badge-yellow{background:#713f12;color:#fde047}
+.badge-gray{background:var(--bg3);color:var(--text2)}
+
+/* ======================== DASHBOARD ======================== */
+#screen-dashboard .content{padding:20px;flex:1}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;right:0;width:4px;height:100%;border-radius:0 10px 10px 0}
+.stat-card.active-bots::before{background:var(--green)}
+.stat-card.alerts::before{background:var(--accent)}
+.stat-card.zones::before{background:var(--blue)}
+.stat-label{font-size:12px;color:var(--text3);letter-spacing:1px;font-family:var(--mono);margin-bottom:8px;text-transform:uppercase}
+.stat-value{font-size:32px;font-weight:700;color:var(--text);font-family:var(--sans)}
+.stat-sub{font-size:12px;color:var(--text3);margin-top:4px;font-family:var(--mono)}
+.stat-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:24px;opacity:.15}
+
+.dash-row{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.zone-table{width:100%;border-collapse:collapse;font-size:13px}
+.zone-table th{color:var(--text3);font-weight:500;font-family:var(--mono);font-size:11px;letter-spacing:1px;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+.zone-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text2)}
+.zone-table tr:last-child td{border-bottom:none}
+.zone-table tr:hover td{background:var(--bg3)}
+
+.quick-actions{display:flex;flex-direction:column;gap:10px}
+.action-row{display:flex;gap:10px}
+
+/* ======================== MONITORING ======================== */
+#screen-monitoring .content{display:grid;grid-template-columns:1fr 280px;flex:1;gap:0}
+.video-section{background:#000;position:relative;overflow:hidden;border-right:1px solid var(--border)}
+.video-feed{width:100%;height:100%;min-height:380px;position:relative;display:flex;align-items:center;justify-content:center}
+.video-scanline{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.1) 2px,rgba(0,0,0,.1) 4px);pointer-events:none;z-index:2}
+.video-noise{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(30,80,40,.3) 0%,transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(10,30,60,.4) 0%,transparent 50%);z-index:1}
+.sewer-visual{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center}
+.tunnel-svg{width:100%;height:100%}
+.robot-dot{animation:robotMove 4s ease-in-out infinite}
+@keyframes robotMove{0%,100%{transform:translateX(0)}50%{transform:translateX(20px)}}
+.video-overlay{position:absolute;inset:0;z-index:3;padding:14px}
+.ovl-top{display:flex;justify-content:space-between;align-items:flex-start}
+.ovl-bot{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-end}
+.ovl-info{background:rgba(0,0,0,.7);border:1px solid rgba(249,115,22,.4);border-radius:6px;padding:8px 12px;font-family:var(--mono);font-size:12px;backdrop-filter:blur(4px)}
+.ovl-info .lbl{color:var(--text3);font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.ovl-info .val{color:var(--accent);font-size:13px;font-weight:600}
+.rec-badge{background:rgba(239,68,68,.8);color:white;font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:4px;display:flex;align-items:center;gap:5px}
+.rec-dot{width:7px;height:7px;border-radius:50%;background:white;animation:pulse 1s infinite}
+.rec-badge.hidden{display:none}
+.crosshair{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.crosshair-ring{width:60px;height:60px;border:2px solid rgba(249,115,22,.6);border-radius:50%;animation:scanRotate 3s linear infinite}
+@keyframes scanRotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.capture-flash{position:absolute;inset:0;background:white;z-index:10;opacity:0;pointer-events:none;transition:opacity .3s}
+.capture-flash.flash{animation:flashAnim .5s ease}
+@keyframes flashAnim{0%{opacity:.8}100%{opacity:0}}
+
+.sensor-panel{background:var(--bg);padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.sensor-label{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.sensor-value{font-size:18px;font-weight:700;color:var(--text);font-family:var(--sans)}
+.sensor-bar{height:6px;background:var(--bg3);border-radius:3px;margin-top:6px;overflow:hidden}
+.sensor-bar-fill{height:100%;border-radius:3px;transition:width .5s}
+.sensor-sep{border:none;border-top:1px solid var(--border);margin:4px 0}
+.video-controls{padding:14px 16px;background:var(--bg2);border-top:1px solid var(--border);display:flex;gap:10px;align-items:center}
+
+/* OBSTACLE WARNING */
+.obs-warn{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.4);border-radius:8px;padding:10px;display:flex;align-items:center;gap:8px}
+.obs-icon{width:28px;height:28px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;animation:warnPulse 1.5s infinite}
+@keyframes warnPulse{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.4)}50%{box-shadow:0 0 0 8px rgba(249,115,22,0)}}
+
+/* ======================== ALERT POPUP ======================== */
+#screen-alert .content{display:flex;align-items:center;justify-content:center;flex:1;padding:20px;background:rgba(0,0,0,.6)}
+.alert-box{background:var(--bg2);border:1px solid rgba(249,115,22,.6);border-radius:14px;padding:32px;max-width:420px;width:100%;text-align:center;position:relative;overflow:hidden}
+.alert-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--red))}
+.alert-icon{font-size:48px;margin-bottom:16px;animation:shake .5s ease infinite alternate}
+@keyframes shake{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.alert-title{font-size:24px;font-weight:700;color:var(--accent);margin-bottom:8px;letter-spacing:1px}
+.alert-sub{color:var(--text2);font-size:14px;font-family:var(--mono);margin-bottom:24px}
+.alert-detail{background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:24px;font-family:var(--mono);font-size:12px;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.alert-detail .k{color:var(--text3)}
+.alert-detail .v{color:var(--text);text-align:right}
+.alert-btns{display:flex;gap:10px}
+.alert-btns .btn{flex:1;justify-content:center}
+
+/* ======================== CONTROL PANEL ======================== */
+#screen-control .content{padding:20px;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px;justify-content:center;margin:16px auto}
+.dpad-btn{width:56px;height:56px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:var(--text);transition:all .15s;user-select:none}
+.dpad-btn:hover{background:var(--bg4);border-color:var(--accent);color:var(--accent)}
+.dpad-btn:active{transform:scale(.92);background:var(--accent);color:white;border-color:var(--accent)}
+.dpad-btn.stop{background:#7f1d1d;border-color:#dc2626;color:#fca5a5;font-size:14px;font-weight:700;font-family:var(--sans)}
+.dpad-btn.stop:hover{background:#991b1b}
+.dpad-btn.empty{background:transparent;border:none;cursor:default}
+.speed-section{margin-top:16px}
+.speed-label{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:8px}
+.speed-slider{width:100%;accent-color:var(--accent)}
+.robot-status{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px}
+.status-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}
+.status-row:last-child{border-bottom:none}
+.cam-small{background:#000;border-radius:8px;overflow:hidden;position:relative;height:160px}
+.log-area{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--mono);font-size:11px;color:#4ade80;height:140px;overflow-y:auto}
+.log-line{margin-bottom:4px;opacity:0;animation:logFade .5s ease forwards}
+@keyframes logFade{to{opacity:1}}
+
+/* ======================== CLEANING ======================== */
+#screen-cleaning .content{padding:20px;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.clean-stages{display:flex;flex-direction:column;gap:12px}
+.stage{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;transition:all .4s}
+.stage.done{border-color:var(--green)}
+.stage.active{border-color:var(--accent);background:rgba(249,115,22,.05)}
+.stage.waiting{opacity:.4}
+.stage-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;font-family:var(--mono)}
+.stage.done .stage-num{background:#166534;color:#86efac}
+.stage.active .stage-num{background:rgba(249,115,22,.2);color:var(--accent)}
+.stage.waiting .stage-num{background:var(--bg3);color:var(--text3)}
+.stage-info .stage-name{font-weight:600;font-size:14px}
+.stage-info .stage-desc{font-size:12px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+.progress-track{background:var(--bg3);border-radius:6px;height:10px;overflow:hidden;margin:16px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--yellow));border-radius:6px;transition:width .8s ease;width:0%}
+.eta-text{font-family:var(--mono);font-size:12px;color:var(--text3);text-align:right}
+
+/* ======================== COMPLETE ======================== */
+#screen-complete .content{display:flex;align-items:center;justify-content:center;flex:1;padding:20px}
+.complete-box{background:var(--bg2);border:1px solid #166534;border-radius:14px;padding:32px;max-width:440px;width:100%;text-align:center;position:relative;overflow:hidden}
+.complete-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--green),var(--blue))}
+.check-circle{width:72px;height:72px;border-radius:50%;background:#14532d;border:2px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px}
+.complete-title{font-size:24px;font-weight:700;color:var(--green);margin-bottom:4px;letter-spacing:1px}
+.complete-sub{color:var(--text2);font-size:14px;font-family:var(--mono);margin-bottom:20px}
+.complete-stats{background:var(--bg3);border-radius:8px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;text-align:left}
+.cstat-label{font-size:11px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px}
+.cstat-val{font-size:20px;font-weight:700;color:var(--text);font-family:var(--sans)}
+
+/* TOPBAR CLOCK */
+#clock{font-family:var(--mono);font-size:13px;color:var(--text2)}
+</style>
+
+<div id="app">
+
+<!-- TOPBAR (shared) -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    SEWER<span>BOT</span>&nbsp;PRO
+  </div>
+  <div class="nav-pills" id="nav-pills">
+    <button class="nav-pill active" onclick="goTo('dashboard')">Dashboard</button>
+    <button class="nav-pill" onclick="goTo('monitoring')">Live Feed</button>
+    <button class="nav-pill" onclick="goTo('control')">Robot Control</button>
+  </div>
+  <div class="topbar-right">
+    <span><span class="status-dot"></span>ONLINE</span>
+    <span id="clock">00:00:00</span>
+  </div>
+</div>
+
+<!-- ======== SCREEN 1: DASHBOARD ======== -->
+<div id="screen-dashboard" class="screen active">
+  <div class="content">
+    <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:1px">MUNICIPAL OPERATIONS CENTER</div>
+        <div style="font-size:20px;font-weight:700;letter-spacing:.5px">System Dashboard</div>
+      </div>
+      <span class="badge badge-green">ALL SYSTEMS GO</span>
+    </div>
+
+    <div class="dash-grid">
+      <div class="stat-card active-bots">
+        <div class="stat-label">Active Robots</div>
+        <div class="stat-value" style="color:var(--green)">3</div>
+        <div class="stat-sub">2 Cleaning · 1 Monitoring</div>
+        <div class="stat-icon">🤖</div>
+      </div>
+      <div class="stat-card alerts">
+        <div class="stat-label">Active Alerts</div>
+        <div class="stat-value" style="color:var(--accent)">2</div>
+        <div class="stat-sub">1 Blockage · 1 Gas Warning</div>
+        <div class="stat-icon">🚨</div>
+      </div>
+      <div class="stat-card zones">
+        <div class="stat-label">Zone Status</div>
+        <div class="stat-value" style="color:var(--blue)">12</div>
+        <div class="stat-sub">10 Clear · 2 Active</div>
+        <div class="stat-icon">🗺</div>
+      </div>
+    </div>
+
+    <div class="dash-row">
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+          <span>Zone Overview</span><span class="badge badge-blue">LIVE</span>
+        </div>
+        <table class="zone-table">
+          <thead><tr><th>Zone</th><th>Location</th><th>Robot</th><th>Flow</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Zone A</td><td>Sector 1 North</td><td>DG-02</td><td>Normal</td><td><span class="badge badge-green">CLEAR</span></td></tr>
+            <tr><td>Zone B</td><td>Sector 2 East</td><td>DG-01</td><td>Low</td><td><span class="badge badge-orange">ACTIVE</span></td></tr>
+            <tr><td>Zone C</td><td>Sector 3 West</td><td>DG-03</td><td>Normal</td><td><span class="badge badge-green">CLEAR</span></td></tr>
+            <tr><td>Zone D</td><td>Sector 4 South</td><td>–</td><td>High</td><td><span class="badge badge-red">ALERT</span></td></tr>
+            <tr><td>Zone E</td><td>Central Hub</td><td>–</td><td>Normal</td><td><span class="badge badge-gray">IDLE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card card-sm">
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:4px">TODAY'S TASKS</div>
+          <div style="font-size:22px;font-weight:700">14 / 18</div>
+          <div style="font-size:12px;color:var(--text3)">Tasks Completed</div>
+          <div style="background:var(--bg3);border-radius:4px;height:6px;margin-top:8px;overflow:hidden">
+            <div style="height:100%;width:77%;background:var(--green);border-radius:4px"></div>
+          </div>
+        </div>
+        <div class="card card-sm">
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:6px">UPTIME</div>
+          <div style="font-size:22px;font-weight:700;color:var(--green)">99.8%</div>
+          <div style="font-size:12px;color:var(--text3)">Last 30 days</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-lg" onclick="goTo('monitoring')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/></svg>
+        View Live Feed
+      </button>
+      <button class="btn btn-outline btn-lg" onclick="goTo('control')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Deploy Robot
+      </button>
+      <button class="btn btn-blue btn-lg" onclick="goTo('monitoring')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9"/></svg>
+        Zone Map
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 2: MONITORING ======== -->
+<div id="screen-monitoring" class="screen">
+  <div class="content">
+    <div class="video-section">
+      <div class="video-feed" id="video-feed">
+        <div class="video-noise"></div>
+        <div class="video-scanline"></div>
+        <div class="sewer-visual">
+          <svg class="tunnel-svg" viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="tunnelGrad" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="#1a3a1a"/>
+                <stop offset="60%" stop-color="#0d1f0d"/>
+                <stop offset="100%" stop-color="#000"/>
+              </radialGradient>
+              <radialGradient id="lightGrad" cx="50%" cy="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".08"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </radialGradient>
+            </defs>
+            <rect width="500" height="340" fill="url(#tunnelGrad)"/>
+            <ellipse cx="250" cy="170" rx="200" ry="140" fill="none" stroke="#1a2a1a" stroke-width="2"/>
+            <ellipse cx="250" cy="170" rx="160" ry="110" fill="none" stroke="#162216" stroke-width="3"/>
+            <ellipse cx="250" cy="170" rx="100" ry="70" fill="none" stroke="#0f1a0f" stroke-width="4" opacity=".6"/>
+            <ellipse cx="250" cy="170" rx="220" ry="155" fill="none" stroke="#0a120a" stroke-width="8"/>
+            <rect x="40" y="290" width="420" height="50" fill="#0a0e0a" rx="4"/>
+            <rect x="60" y="295" width="380" height="30" fill="#0d1a0a" rx="2"/>
+            <circle cx="250" cy="310" r="12" fill="#1a3020" stroke="#2d5a2d" stroke-width="1"/>
+            <circle cx="250" cy="310" r="6" fill="#0f1f0f"/>
+            <ellipse cx="250" cy="310" rx="180" ry="8" fill="#0a150a" opacity=".8"/>
+            <rect x="30" y="300" width="440" height="2" fill="#1a2a1a" opacity=".4"/>
+            <line x1="0" y1="300" x2="500" y2="300" stroke="#152015" stroke-width="1.5"/>
+            <rect x="0" y="300" width="500" height="40" fill="#070d07" rx="0"/>
+            <g id="robot" class="robot-dot" transform="translate(220,270)">
+              <rect x="-18" y="-20" width="36" height="28" fill="#1a4a8a" rx="4"/>
+              <rect x="-14" y="-16" width="12" height="8" fill="#3b82f6" rx="2" opacity=".9"/>
+              <rect x="2" y="-16" width="12" height="8" fill="#3b82f6" rx="2" opacity=".9"/>
+              <rect x="-12" y="-24" width="6" height="6" fill="#60a5fa" rx="1"/>
+              <circle cx="6" cy="-22" r="3" fill="#f97316" opacity=".9"/>
+              <rect x="-18" y="6" width="12" height="6" fill="#1e40af" rx="2"/>
+              <rect x="6" y="6" width="12" height="6" fill="#1e40af" rx="2"/>
+              <circle cx="-15" cy="14" r="5" fill="#111" stroke="#3b82f6" stroke-width="1.5"/>
+              <circle cx="15" cy="14" r="5" fill="#111" stroke="#3b82f6" stroke-width="1.5"/>
+              <line x1="-10" y1="-24" x2="-10" y2="-30" stroke="#60a5fa" stroke-width="1.5"/>
+              <circle cx="-10" cy="-32" r="3" fill="#f97316" opacity=".8"/>
+              <ellipse cx="0" cy="8" rx="14" ry="3" fill="#3b82f6" opacity=".2"/>
+            </g>
+            <rect x="370" y="200" width="80" height="60" fill="#1a0a0a" rx="6" stroke="#5a1a1a" stroke-width="1.5"/>
+            <rect x="380" y="210" width="60" height="20" fill="#2a1010" rx="3"/>
+            <line x1="390" y1="230" x2="440" y2="230" stroke="#5a1a1a" stroke-width="1"/>
+            <line x1="390" y1="236" x2="440" y2="236" stroke="#5a1a1a" stroke-width="1"/>
+            <rect x="395" y="242" width="50" height="12" fill="#3a1515" rx="3"/>
+            <circle cx="408" cy="248" r="4" fill="#7a2020" opacity=".7"/>
+            <text x="416" y="252" fill="#ff6060" font-size="8" opacity=".8">!</text>
+            <ellipse cx="250" cy="170" rx="220" ry="155" fill="url(#lightGrad)"/>
+            <line x1="250" y1="50" x2="250" y2="130" stroke="#3b82f6" stroke-width=".5" stroke-dasharray="4,4" opacity=".3"/>
+            <line x1="50" y1="170" x2="130" y2="170" stroke="#3b82f6" stroke-width=".5" stroke-dasharray="4,4" opacity=".3"/>
+            <line x1="370" y1="170" x2="450" y2="170" stroke="#3b82f6" stroke-width=".5" stroke-dasharray="4,4" opacity=".3"/>
+          </svg>
+        </div>
+        <div class="crosshair"><div class="crosshair-ring"></div></div>
+        <div class="capture-flash" id="capture-flash"></div>
+        <div class="video-overlay">
+          <div class="ovl-top">
+            <div class="ovl-info">
+              <div class="lbl">ROBOT ID</div><div class="val">DG-01</div>
+              <div class="lbl" style="margin-top:4px">LOCATION</div><div class="val">Zone B — Sector 2 East</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+              <span class="badge badge-red">● REC</span>
+              <span class="badge badge-orange">OBSTACLE</span>
+            </div>
+          </div>
+          <div class="ovl-bot">
+            <div class="ovl-info">
+              <div class="lbl">TIMESTAMP</div><div class="val" id="vid-time">–</div>
+              <div class="lbl" style="margin-top:4px">DEPTH</div><div class="val">4.2m underground</div>
+            </div>
+            <div class="ovl-info" style="text-align:right">
+              <div class="lbl">SIGNAL</div><div class="val" style="color:var(--green)">STRONG</div>
+              <div class="lbl" style="margin-top:4px">BATTERY</div><div class="val">72%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="video-controls">
+        <button class="btn btn-outline btn-sm" onclick="captureImage()">📸 Capture Image</button>
+        <button class="btn btn-outline btn-sm" id="rec-btn" onclick="toggleRec()">⏺ Start Recording</button>
+        <button class="btn btn-primary" onclick="goTo('alert')">⚠ Detect Blockage</button>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="goTo('dashboard')">← Dashboard</button>
+      </div>
+    </div>
+    <div class="sensor-panel">
+      <div style="font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:4px">SENSOR DATA</div>
+      <div class="card card-sm">
+        <div class="sensor-label">Gas Level (H₂S)</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="sensor-value" style="color:var(--green)">Safe</div>
+          <span class="badge badge-green">0.3 ppm</span>
+        </div>
+        <div class="sensor-bar"><div class="sensor-bar-fill" style="width:8%;background:var(--green)"></div></div>
+      </div>
+      <div class="card card-sm">
+        <div class="sensor-label">Water Flow Rate</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="sensor-value" style="color:var(--blue)">Low</div>
+          <span class="badge badge-blue">0.4 m/s</span>
+        </div>
+        <div class="sensor-bar"><div class="sensor-bar-fill" style="width:22%;background:var(--blue)"></div></div>
+      </div>
+      <div class="card card-sm">
+        <div class="sensor-label">Temperature</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="sensor-value">18.4°C</div>
+          <span class="badge badge-gray">NORMAL</span>
+        </div>
+        <div class="sensor-bar"><div class="sensor-bar-fill" style="width:40%;background:#64748b"></div></div>
+      </div>
+      <div class="obs-warn">
+        <div class="obs-icon">!</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--accent)">Obstacle Detected</div>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">~1.2m ahead · Zone B</div>
+        </div>
+      </div>
+      <hr class="sensor-sep">
+      <div class="card card-sm">
+        <div class="sensor-label">Pipe Pressure</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="sensor-value">2.1 bar</div>
+          <span class="badge badge-yellow">ELEVATED</span>
+        </div>
+        <div class="sensor-bar"><div class="sensor-bar-fill" style="width:65%;background:var(--yellow)"></div></div>
+      </div>
+      <div class="card card-sm">
+        <div class="sensor-label">Turbidity</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="sensor-value">Medium</div>
+          <span class="badge badge-gray">42 NTU</span>
+        </div>
+        <div class="sensor-bar"><div class="sensor-bar-fill" style="width:42%;background:#94a3b8"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 3: ALERT POPUP ======== -->
+<div id="screen-alert" class="screen">
+  <div class="content">
+    <div class="alert-box">
+      <div class="alert-icon">⚠</div>
+      <div class="alert-title">Blockage Detected</div>
+      <div class="alert-sub">AI detection confidence: 94.7% — immediate action required</div>
+      <div class="alert-detail">
+        <span class="k">Robot ID</span><span class="v">DG-01</span>
+        <span class="k">Zone</span><span class="v">Zone B</span>
+        <span class="k">Type</span><span class="v">Solid Debris</span>
+        <span class="k">Severity</span><span class="v" style="color:var(--accent)">HIGH</span>
+        <span class="k">Size Est.</span><span class="v">~23 cm</span>
+        <span class="k">Depth</span><span class="v">4.2m</span>
+      </div>
+      <div class="alert-btns">
+        <button class="btn btn-green btn-lg" onclick="startCleaning()" style="flex:1;justify-content:center">
+          ⚙ Auto Clean
+        </button>
+        <button class="btn btn-blue btn-lg" onclick="goTo('control')" style="flex:1;justify-content:center">
+          🕹 Manual Control
+        </button>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="goTo('monitoring')" style="margin-top:12px;width:100%;justify-content:center">Cancel — Return to Feed</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 4: ROBOT CONTROL ======== -->
+<div id="screen-control" class="screen">
+  <div class="content">
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;margin-bottom:4px">Robot DG-01 — Manual Control</div>
+      <div style="font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:14px">Zone B · Sector 2 East · 4.2m Depth</div>
+      <div class="robot-status">
+        <div class="status-row"><span style="color:var(--text3)">Connection</span><span class="badge badge-green">CONNECTED</span></div>
+        <div class="status-row"><span style="color:var(--text3)">Mode</span><span class="badge badge-blue">MANUAL</span></div>
+        <div class="status-row"><span style="color:var(--text3)">Battery</span><span style="color:var(--green);font-family:var(--mono)">72%</span></div>
+        <div class="status-row"><span style="color:var(--text3)">Signal</span><span style="color:var(--green);font-family:var(--mono)">-42 dBm</span></div>
+        <div class="status-row"><span style="color:var(--text3)">Speed</span><span style="color:var(--text);font-family:var(--mono)" id="speed-display">50 cm/s</span></div>
+      </div>
+      <div class="dpad">
+        <div class="dpad-btn empty"></div>
+        <div class="dpad-btn" onclick="logMove('↑ Forward')" title="Forward">↑</div>
+        <div class="dpad-btn empty"></div>
+        <div class="dpad-btn" onclick="logMove('← Left')" title="Left">←</div>
+        <div class="dpad-btn stop" onclick="logMove('STOP')">STOP</div>
+        <div class="dpad-btn" onclick="logMove('→ Right')" title="Right">→</div>
+        <div class="dpad-btn empty"></div>
+        <div class="dpad-btn" onclick="logMove('↓ Reverse')" title="Reverse">↓</div>
+        <div class="dpad-btn empty"></div>
+      </div>
+      <div class="speed-section">
+        <div class="speed-label"><span>Speed Control</span><span id="speed-val">50 cm/s</span></div>
+        <input type="range" class="speed-slider" min="0" max="100" value="50" oninput="updateSpeed(this.value)" style="width:100%">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:4px"><span>SLOW</span><span>FAST</span></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-outline btn-sm" onclick="goTo('monitoring')">← Back to Feed</button>
+        <button class="btn btn-primary btn-sm" onclick="startCleaning()">Start Auto Clean</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Live Camera</div>
+        <div class="cam-small">
+          <svg viewBox="0 0 280 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="280" height="160" fill="#070d07"/>
+            <ellipse cx="140" cy="80" rx="110" ry="70" fill="none" stroke="#1a2a1a" stroke-width="2"/>
+            <ellipse cx="140" cy="80" rx="70" ry="48" fill="none" stroke="#0f1a0f" stroke-width="3"/>
+            <rect x="20" y="128" width="240" height="32" fill="#0a0e0a"/>
+            <rect x="30" y="134" width="220" height="20" fill="#0d1a0a" rx="2"/>
+            <g transform="translate(120,116)">
+              <rect x="-10" y="-12" width="20" height="16" fill="#1a4a8a" rx="2"/>
+              <rect x="-8" y="-9" width="6" height="5" fill="#3b82f6" rx="1"/>
+              <rect x="2" y="-9" width="6" height="5" fill="#3b82f6" rx="1"/>
+              <circle cx="-6" cy="-13" r="2" fill="#60a5fa"/>
+              <circle cx="3" cy="-13" r="2" fill="#f97316" opacity=".9"/>
+              <rect x="-10" y="3" width="6" height="4" fill="#1e40af" rx="1"/>
+              <rect x="4" y="3" width="6" height="4" fill="#1e40af" rx="1"/>
+            </g>
+            <rect x="190" y="100" width="50" height="36" fill="#1a0808" rx="3" stroke="#5a1a1a" stroke-width="1"/>
+            <circle cx="215" cy="118" r="5" fill="#7a2020" opacity=".7"/>
+            <text x="210" y="121" fill="#ff6060" font-size="6" text-anchor="middle">!</text>
+          </svg>
+          <div style="position:absolute;top:6px;right:8px;font-family:var(--mono);font-size:10px;color:#86efac">● LIVE</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Command Log</div>
+        <div class="log-area" id="log-area">
+          <div class="log-line">[SYS] Robot DG-01 connected</div>
+          <div class="log-line">[SYS] Manual mode activated</div>
+          <div class="log-line">[INFO] Awaiting input...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 5: CLEANING ======== -->
+<div id="screen-cleaning" class="screen">
+  <div class="content">
+    <div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:2px">Auto-Clean In Progress</div>
+      <div style="font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:16px">Robot DG-01 · Zone B · AI-Guided Mode</div>
+      <div class="card" style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px">Overall Progress</div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="eta-text" id="eta-text">Initializing...</div>
+      </div>
+      <div class="clean-stages" id="clean-stages">
+        <div class="stage active" id="stage-0">
+          <div class="stage-num">1</div>
+          <div class="stage-info">
+            <div class="stage-name">Detecting</div>
+            <div class="stage-desc">Scanning blockage location with sonar</div>
+          </div>
+        </div>
+        <div class="stage waiting" id="stage-1">
+          <div class="stage-num">2</div>
+          <div class="stage-info">
+            <div class="stage-name">Cutting</div>
+            <div class="stage-desc">High-pressure water jet engaged</div>
+          </div>
+        </div>
+        <div class="stage waiting" id="stage-2">
+          <div class="stage-num">3</div>
+          <div class="stage-info">
+            <div class="stage-name">Removing</div>
+            <div class="stage-desc">Vacuum extracting debris</div>
+          </div>
+        </div>
+        <div class="stage waiting" id="stage-3">
+          <div class="stage-num">4</div>
+          <div class="stage-info">
+            <div class="stage-name">Verifying</div>
+            <div class="stage-desc">Final camera sweep confirmation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Background Feed — DG-01</div>
+        <div class="cam-small" style="height:200px">
+          <svg viewBox="0 0 280 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="280" height="200" fill="#070d07"/>
+            <ellipse cx="140" cy="100" rx="120" ry="85" fill="none" stroke="#1a2a1a" stroke-width="2.5"/>
+            <ellipse cx="140" cy="100" rx="80" ry="55" fill="none" stroke="#0f1a0f" stroke-width="3.5"/>
+            <rect x="10" y="162" width="260" height="38" fill="#0a0e0a"/>
+            <rect x="20" y="168" width="240" height="26" fill="#0d1a0a" rx="2"/>
+            <g id="robot2" class="robot-dot" transform="translate(118,148)">
+              <rect x="-12" y="-13" width="24" height="18" fill="#1a4a8a" rx="3"/>
+              <rect x="-9" y="-10" width="8" height="5" fill="#3b82f6" rx="1.5"/>
+              <rect x="1" y="-10" width="8" height="5" fill="#3b82f6" rx="1.5"/>
+              <rect x="-8" y="-16" width="4" height="4" fill="#60a5fa" rx="1"/>
+              <circle cx="4" cy="-14" r="2.5" fill="#f97316"/>
+              <rect x="-12" y="4" width="8" height="4" fill="#1e40af" rx="1.5"/>
+              <rect x="4" y="4" width="8" height="4" fill="#1e40af" rx="1.5"/>
+            </g>
+            <rect x="182" y="120" width="60" height="42" fill="#1a0808" rx="4" stroke="#7a2020" stroke-width="1.5"/>
+            <circle cx="212" cy="141" r="6" fill="#991b1b" opacity=".8"/>
+            <text x="207" y="145" fill="#ff6060" font-size="8">!</text>
+          </svg>
+          <div style="position:absolute;top:6px;right:8px;font-family:var(--mono);font-size:10px;color:#86efac">● LIVE</div>
+          <div style="position:absolute;bottom:6px;left:8px;font-family:var(--mono);font-size:10px;color:var(--accent)">AUTO CLEAN MODE</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Operation Metrics</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-family:var(--mono);font-size:12px">
+          <div><div style="color:var(--text3)">Pressure</div><div style="font-size:16px;font-weight:700;color:var(--blue)">180 bar</div></div>
+          <div><div style="color:var(--text3)">Flow</div><div style="font-size:16px;font-weight:700;color:var(--green)">12.4 L/s</div></div>
+          <div><div style="color:var(--text3)">Temp</div><div style="font-size:16px;font-weight:700">18.4°C</div></div>
+          <div><div style="color:var(--text3)">Power</div><div style="font-size:16px;font-weight:700;color:var(--yellow)">380W</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== SCREEN 6: COMPLETE ======== -->
+<div id="screen-complete" class="screen">
+  <div class="content">
+    <div class="complete-box">
+      <div class="check-circle">✓</div>
+      <div class="complete-title">Blockage Cleared</div>
+      <div class="complete-sub">Auto-clean operation completed successfully</div>
+      <div class="complete-stats">
+        <div><div class="cstat-label">Time Taken</div><div class="cstat-val">3m 42s</div></div>
+        <div><div class="cstat-label">Zone</div><div class="cstat-val">Zone B</div></div>
+        <div><div class="cstat-label">Robot</div><div class="cstat-val">DG-01</div></div>
+        <div><div class="cstat-label">Debris</div><div class="cstat-val">2.4 kg</div></div>
+        <div><div class="cstat-label">Flow Restored</div><div class="cstat-val" style="color:var(--green)">100%</div></div>
+        <div><div class="cstat-label">Confidence</div><div class="cstat-val" style="color:var(--green)">97%</div></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:12px">
+        <button class="btn btn-outline" onclick="alert('📄 Report generated: SewerBot_Report_DG01_ZoneB.pdf')" style="flex:1;justify-content:center">📄 View Report</button>
+        <button class="btn btn-primary" onclick="goTo('dashboard')" style="flex:1;justify-content:center">← Back to Dashboard</button>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="goTo('monitoring')" style="width:100%;justify-content:center">Return to Live Feed</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let currentScreen = 'dashboard';
+let recOn = false;
+let cleanTimer = null;
+
+const screens = ['dashboard','monitoring','alert','control','cleaning','complete'];
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  currentScreen = id;
+  document.querySelectorAll('.nav-pill').forEach((p,i) => {
+    const ids = ['dashboard','monitoring','control'];
+    p.classList.toggle('active', ids[i] === id);
+  });
+  if (id === 'control') initLog();
+}
+
+function captureImage() {
+  const f = document.getElementById('capture-flash');
+  f.classList.add('flash');
+  setTimeout(() => f.classList.remove('flash'), 600);
+}
+
+function toggleRec() {
+  recOn = !recOn;
+  const btn = document.getElementById('rec-btn');
+  btn.textContent = recOn ? '⏹ Stop Recording' : '⏺ Start Recording';
+  btn.style.borderColor = recOn ? 'var(--red)' : '';
+  btn.style.color = recOn ? 'var(--red)' : '';
+}
+
+function updateSpeed(v) {
+  document.getElementById('speed-val').textContent = v + ' cm/s';
+  document.getElementById('speed-display').textContent = v + ' cm/s';
+}
+
+const logEl = () => document.getElementById('log-area');
+function addLog(msg) {
+  const d = document.createElement('div');
+  d.className = 'log-line';
+  const t = new Date().toLocaleTimeString('en-GB',{hour12:false});
+  d.textContent = '[' + t + '] ' + msg;
+  logEl().appendChild(d);
+  logEl().scrollTop = 9999;
+}
+
+function logMove(dir) {
+  const map = {'↑ Forward':'Moving FORWARD','↓ Reverse':'Moving REVERSE','← Left':'Turning LEFT','→ Right':'Turning RIGHT','STOP':'Emergency STOP — All motors halted'};
+  addLog(map[dir] || dir);
+}
+
+function initLog() {
+  const la = document.getElementById('log-area');
+  if (la && la.children.length < 4) {
+    setTimeout(() => addLog('Manual override active'), 300);
+    setTimeout(() => addLog('Camera feed: nominal'), 600);
+  }
+}
+
+function startCleaning() {
+  goTo('cleaning');
+  runCleaningSequence();
+}
+
+function runCleaningSequence() {
+  if (cleanTimer) clearTimeout(cleanTimer);
+  const stages = ['stage-0','stage-1','stage-2','stage-3'];
+  const pcts = [0, 25, 55, 80, 100];
+  const etas = ['Initializing...', 'Detecting blockage...', 'Cutting debris...', 'Removing material...', 'Verifying clearance...'];
+  let step = 0;
+
+  function advance() {
+    if (step < 4) {
+      stages.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (i < step) { el.className = 'stage done'; }
+        else if (i === step) { el.className = 'stage active'; }
+        else { el.className = 'stage waiting'; }
+      });
+      document.getElementById('progress-fill').style.width = pcts[step] + '%';
+      document.getElementById('eta-text').textContent = etas[step];
+      step++;
+      cleanTimer = setTimeout(advance, 2200);
+    } else {
+      stages.forEach(id => document.getElementById(id).className = 'stage done');
+      document.getElementById('progress-fill').style.width = '100%';
+      document.getElementById('eta-text').textContent = 'Complete!';
+      cleanTimer = setTimeout(() => goTo('complete'), 1000);
+    }
+  }
+  advance();
+}
+
+function updateClock() {
+  const now = new Date();
+  const t = now.toLocaleTimeString('en-GB', {hour12: false});
+  document.getElementById('clock').textContent = t;
+  document.getElementById('vid-time').textContent = t + ' IST';
+}
+setInterval(updateClock, 1000);
+updateClock();
+</script>
